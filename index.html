@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بورصة حمود لآبار التنقيب عن الذهب</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --gold: #d97706;
+      --gold-soft: #fffbeb;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 22px 16px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    header h1 { margin: 0 0 6px; font-size: 24px; }
+    header p { margin: 0; color: #cbd5e1; font-size: 14px; }
+
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 14px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+    @media (max-width: 760px) {
+      .filters { grid-template-columns: 1fr; }
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+
+    .zones-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .zone-chip {
+      border: 1px solid #d49b35;
+      background: var(--gold-soft);
+      color: var(--navy);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .zone-chip.active, .zone-chip:hover {
+      background: var(--gold);
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    .status-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      font-size: 15px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .code { font-weight: 800; color: var(--navy); }
+    .badge {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid #f59e0b;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .meta { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .price { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #f1f5f9;
+    }
+
+    dialog {
+      border: none;
+      border-radius: 12px;
+      padding: 20px;
+      width: min(460px, 92vw);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.55); }
+    .field { margin-bottom: 10px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>بورصة حمود لآبار التنقيب عن الذهب</h1>
+    <p>Bourse de Hamoud — تيرس زمور، ازويرات</p>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="ابحث بالمنطقة، رقم البئر، أو نوع الترخيص..." />
+        <select id="statusFilter">
+          <option value="">كل الحالات</option>
+          <option value="متاح">متاح</option>
+          <option value="محجوز">محجوز</option>
+          <option value="مباع">مباع</option>
+        </select>
+        <select id="typeFilter">
+          <option value="">كل أنواع العروض</option>
+          <option value="بيع كامل">بيع كامل</option>
+          <option value="شراكة">شراكة</option>
+          <option value="إيجار">إيجار</option>
+        </select>
+        <button id="refreshBtn" class="btn btn-gold" type="button">تحديث القائمة</button>
+      </div>
+
+      <div id="zonesBar" class="zones-bar" aria-label="مناطق التنقيب والمجاهر">
+        <button type="button" class="zone-chip active" data-zone="">الكل</button>
+        <button type="button" class="zone-chip" data-zone="لگليب لخظر">لگليب لخظر</button>
+        <button type="button" class="zone-chip" data-zone="اكليب اندور">اكليب اندور</button>
+        <button type="button" class="zone-chip" data-zone="تيگسماطين">تيگسماطين</button>
+        <button type="button" class="zone-chip" data-zone="تنومر">تنومر</button>
+        <button type="button" class="zone-chip" data-zone="وديان الخروب">وديان الخروب</button>
+        <button type="button" class="zone-chip" data-zone="اثعيليبه">اثعيليبه</button>
+        <button type="button" class="zone-chip" data-zone="بوحاذه">بوحاذه</button>
+        <button type="button" class="zone-chip" data-zone="أميري عيه">أميري عيه</button>
+        <button type="button" class="zone-chip" data-zone="افديرك">افديرك</button>
+        <button type="button" class="zone-chip" data-zone="شوم">شوم</button>
+        <button type="button" class="zone-chip" data-zone="لعشاريات">لعشاريات</button>
+        <button type="button" class="zone-chip" data-zone="ازگوله">ازگوله</button>
+        <button type="button" class="zone-chip" data-zone="بوعميمه">بوعميمه</button>
+        <button type="button" class="zone-chip" data-zone="الشگات">الشگات</button>
+        <button type="button" class="zone-chip" data-zone="امجيحدات">امجيحدات</button>
+        <button type="button" class="zone-chip" data-zone="بير أم اكرين">بير أم اكرين</button>
+        <button type="button" class="zone-chip" data-zone="الشامي">الشامي</button>
+        <button type="button" class="zone-chip" data-zone="سيلبابي">سيلبابي</button>
+        <button type="button" class="zone-chip" data-zone="آگان">آگان</button>
+      </div>
+    </section>
+
+    <div id="statusMsg" class="status-msg">جاري تحميل الآبار...</div>
+    <section id="wellsGrid" class="grid"></section>
+  </main>
+
+  <dialog id="inquiryDialog">
+    <form id="inquiryForm" method="dialog">
+      <h3 style="margin-top:0">إرسال طلب تفاوض</h3>
+      <p id="inquiryTarget" class="meta"></p>
+      <input type="hidden" id="inqWellId" />
+      <input type="hidden" id="inqWellCode" />
+      <div class="field"><input id="buyerName" required placeholder="الاسم الكامل" /></div>
+      <div class="field"><input id="buyerPhone" required placeholder="رقم الهاتف" /></div>
+      <div class="field"><textarea id="offerNote" rows="3" placeholder="العرض أو الملاحظات..."></textarea></div>
+      <div class="modal-actions">
+        <button type="button" id="closeDialogBtn" class="btn">إلغاء</button>
+        <button type="submit" class="btn btn-gold">إرسال الطلب</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const GOLD_SCRIPT_URL ="https://script.google.com/macros/s/AKfycbyejtaDBxqBWnwRJJMTvHiOblmUK6QxwJc_BWgkl1cfo44NjblxuRGrBMCcXhTbMS-E/exec";
+    const adminMsg = document.getElementById("adminMsg";
+    let allWells = [];
+
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const typeFilter = document.getElementById("typeFilter");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const wellsGrid = document.getElementById("wellsGrid");
+    const statusMsg = document.getElementById("statusMsg");
+    const dialog = document.getElementById("inquiryDialog");
+
+    function normalizeAr(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[آأإا]/g, "ا")
+        .replace(/گ/g, "ك")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    async function loadWells() {
+      statusMsg.style.display = "block";
+      statusMsg.textContent = "جاري تحميل الآبار...";
+      wellsGrid.innerHTML = "";
+
+      try {
+        const res = await fetch(`${GOLD_SCRIPT_URL}?type=wells&t=${Date.now()}`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "تعذر جلب البيانات");
+        allWells = Array.isArray(data.wells) ? data.wells : [];
+        renderWells();
+      } catch (err) {
+        statusMsg.textContent = "تعذر تحميل القائمة حالياً. تأكد من رابط النشر.";
+      }
+    }
+
+    function renderWells() {
+      const q = normalizeAr(searchInput.value);
+      const st = statusFilter.value;
+      const tp = typeFilter.value;
+
+      const filtered = allWells.filter((w) => {
+        const hay = normalizeAr(`${w.code || ""} ${w.location || ""} ${w.license || ""} ${w.notes || ""}`);
+        const matchQ = !q || hay.includes(q);
+        const matchSt = !st || String(w.status || "").trim() === st;
+        const matchTp = !tp || String(w.type || "").trim() === tp;
+        return matchQ && matchSt && matchTp;
+      });
+
+      wellsGrid.innerHTML = "";
+      if (!filtered.length) {
+        statusMsg.style.display = "block";
+        statusMsg.textContent = "لا توجد آبار مطابقة للبحث حالياً.";
+        return;
+      }
+
+      statusMsg.style.display = "none";
+      filtered.forEach((w) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          ${w.image ? `<img src="${escapeHtml(w.image)}" alt="صورة البئر" onerror="this.style.display='none'" />` : ""}
+          <div class="card-top">
+            <span class="code">بئر #${escapeHtml(w.code || w.id || "")}</span>
+            <span class="badge">${escapeHtml(w.status || "متاح")}</span>
+          </div>
+          <div class="meta">
+            <strong>المنطقة:</strong> ${escapeHtml(w.location || "—")}<br />
+            <strong>النوع:</strong> ${escapeHtml(w.type || "—")} | <strong>الحالة الفنية:</strong> ${escapeHtml(w.condition || "—")}<br />
+            <strong>العمق:</strong> ${escapeHtml(w.depth || "—")} م | <strong>التركيز:</strong> ${escapeHtml(w.grade || "—")} غ/ط<br />
+            <strong>الترخيص:</strong> ${escapeHtml(w.license || "—")}
+          </div>
+          <div class="price">السعر: ${escapeHtml(w.price || "—")}</div>
+          <div class="meta">العمولة: ${escapeHtml(w.commission || "—")}</div>
+          ${w.notes ? `<div class="meta">${escapeHtml(w.notes)}</div>` : ""}
+          <button type="button" class="btn btn-navy">طلب تفاوض</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => openInquiry(w));
+        wellsGrid.appendChild(card);
+      });
+    }
+
+    function openInquiry(well) {
+      document.getElementById("inqWellId").value = well.id || "";
+      document.getElementById("inqWellCode").value = well.code || "";
+      document.getElementById("inquiryTarget").textContent = `البئر: ${well.code || well.id} — ${well.location || ""}`;
+      document.getElementById("buyerName").value = "";
+      document.getElementById("buyerPhone").value = "";
+      document.getElementById("offerNote").value = "";
+      dialog.showModal();
+    }
+
+    document.getElementById("closeDialogBtn").addEventListener("click", () => dialog.close());
+
+    document.getElementById("inquiryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        action: "addInquiry",
+        inquiry: {
+          wellId: document.getElementById("inqWellId").value,
+          wellCode: document.getElementById("inqWellCode").value,
+          buyerName: document.getElementById("buyerName").value.trim(),
+          buyerPhone: document.getElementById("buyerPhone").value.trim(),
+          offerNote: document.getElementById("offerNote").value.trim()
+        }
+      };
+
+      const body = new URLSearchParams();
+      body.append("payload", JSON.stringify(payload));
+      await fetch(GOLD_SCRIPT_URL, { method: "POST", body });
+      dialog.close();
+      alert("تم إرسال طلب التفاوض بنجاح.");
+    });
+
+    document.querySelectorAll(".zone-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".zone-chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        searchInput.value = chip.dataset.zone || "";
+        renderWells();
+      });
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    searchInput.addEventListener("input", renderWells);
+    statusFilter.addEventListener("change", renderWells);
+    typeFilter.addEventListener("change", renderWells);
+    refreshBtn.addEventListener("click", loadWells);
+    loadWells();
+  </script>
+</body>
+</html>
