@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة بورصة حمود</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --gold: #d97706;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header a { color: #fbbf24; text-decoration: none; font-weight: 700; }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea { grid-column: 1 / -1; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-gold { background: var(--gold); color: #fff; width: 100%; grid-column: 1 / -1; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: right; white-space: nowrap; }
+    th { background: var(--navy); color: #fff; }
+    .msg { margin-top: 10px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2 style="margin:0">لوحة إدارة بورصة حمود لآبار الذهب</h2>
+    <a href="index.html">عرض الصفحة العامة</a>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h3 style="margin-top:0">إضافة بئر جديد</h3>
+      <form id="wellForm" class="grid-form">
+        <input id="code" required placeholder="رقم / كود البئر (مثال: 222)" />
+        <input id="location" required list="zonesList" placeholder="المنطقة (مثال: الشگات)" />
+        <datalist id="zonesList">
+          <option value="لگليب لخظر"></option>
+          <option value="اكليب اندور"></option>
+          <option value="تيگسماطين"></option>
+          <option value="تنومر"></option>
+          <option value="وديان الخروب"></option>
+          <option value="اثعيليبه"></option>
+          <option value="بوحاذه"></option>
+          <option value="أميري عيه"></option>
+          <option value="افديرك"></option>
+          <option value="شوم"></option>
+          <option value="لعشاريات"></option>
+          <option value="ازگوله"></option>
+          <option value="بوعميمه"></option>
+          <option value="الشگات"></option>
+          <option value="امجيحدات"></option>
+          <option value="بير أم اكرين"></option>
+          <option value="الشامي"></option>
+          <option value="سيلبابي"></option>
+          <option value="آگان"></option>
+        </datalist>
+        <select id="type">
+          <option value="بيع كامل">بيع كامل</option>
+          <option value="شراكة">شراكة</option>
+          <option value="إيجار">إيجار</option>
+        </select>
+        <select id="condition">
+          <option value="جاهز للعمل">جاهز للعمل</option>
+          <option value="يحتاج صيانة">يحتاج صيانة</option>
+          <option value="قيد الحفر">قيد الحفر</option>
+        </select>
+        <input id="depth" placeholder="العمق (متر)" />
+        <input id="grade" placeholder="التركيز (مثال: 4.5 غ/ط)" />
+        <input id="license" placeholder="نوع الترخيص (رسمي / تقليدي)" />
+        <input id="gps" placeholder="إحداثيات GPS" />
+        <input id="price" placeholder="السعر (أوقية)" />
+        <input id="commission" placeholder="العمولة (أوقية)" />
+        <select id="status">
+          <option value="متاح">متاح</option>
+          <option value="محجوز">محجوز</option>
+          <option value="مباع">مباع</option>
+        </select>
+        <input id="image" placeholder="رابط صورة (اختياري)" />
+        <textarea id="notes" rows="2" placeholder="ملاحظات البئر..."></textarea>
+        <button id="addWellBtn" class="btn btn-gold" type="submit">+ إضافة بئر</button>
+      </form>
+      <div id="adminMsg" class="msg"></div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <h3 style="margin:0">الآبار المسجلة</h3>
+        <button id="reloadBtn" class="btn btn-sm" type="button" style="background:#e2e8f0">تحديث</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الكود</th><th>المنطقة</th><th>النوع</th><th>العمق/التركيز</th>
+              <th>السعر</th><th>العمولة</th><th>الحالة</th><th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="wellsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin-top:0">طلبات التفاوض الواردة</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ</th><th>البئر</th><th>المشتري</th><th>الهاتف</th><th>الملاحظات</th><th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody id="inquiriesBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GOLD_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyejtaDBxqBWnwRJJMTvHiOblmUK6QxwJc_BWgkl1cfo44NjblxuRGrBMCcXhTbMS-E/exec";
+    const adminMsg = document.getElementById("adminMsg");
+
+    async function postGold(payload) {
+      const body = new URLSearchParams();
+      body.append("payload", JSON.stringify(payload));
+      const res = await fetch(GOLD_SCRIPT_URL, { method: "POST", body });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { ok: true, raw: text };
+      }
+    }
+
+    document.getElementById("wellForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("addWellBtn");
+      btn.disabled = true;
+      adminMsg.textContent = "جاري ترحيل البئر إلى Google Sheets...";
+
+      const well = {
+        id: "W-" + Date.now(),
+        code: document.getElementById("code").value.trim(),
+        location: document.getElementById("location").value.trim(),
+        type: document.getElementById("type").value,
+        condition: document.getElementById("condition").value,
+        depth: document.getElementById("depth").value.trim(),
+        grade: document.getElementById("grade").value.trim(),
+        license: document.getElementById("license").value.trim(),
+        gps: document.getElementById("gps").value.trim(),
+        price: document.getElementById("price").value.trim(),
+        commission: document.getElementById("commission").value.trim(),
+        status: document.getElementById("status").value,
+        image: document.getElementById("image").value.trim(),
+        notes: document.getElementById("notes").value.trim()
+      };
+
+      try {
+        const result = await postGold({ action: "addWell", well });
+        if (result.ok === false) throw new Error(result.error || "فشل الترحيل");
+        adminMsg.style.color = "#15803d";
+        adminMsg.textContent = "تمت إضافة البئر وترحيله بنجاح.";
+        e.target.reset();
+        await loadAll();
+      } catch (err) {
+        adminMsg.style.color = "#dc2626";
+        adminMsg.textContent = "تعذر الترحيل: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function loadAll() {
+      try {
+        const [wRes, iRes] = await Promise.all([
+          fetch(`${GOLD_SCRIPT_URL}?type=wells&t=${Date.now()}`),
+          fetch(`${GOLD_SCRIPT_URL}?type=inquiries&t=${Date.now()}`)
+        ]);
+        const wData = await wRes.json();
+        const iData = await iRes.json();
+        renderWellsTable(wData.wells || []);
+        renderInquiriesTable(iData.inquiries || []);
+      } catch {
+        adminMsg.style.color = "#dc2626";
+        adminMsg.textContent = "تعذر قراءة البيانات من الشيت.";
+      }
+    }
+
+    function renderWellsTable(wells) {
+      const tbody = document.getElementById("wellsBody");
+      tbody.innerHTML = "";
+      wells.forEach((w) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${esc(w.code || w.id)}</td>
+          <td>${esc(w.location)}</td>
+          <td>${esc(w.type)}</td>
+          <td>${esc(w.depth)} م / ${esc(w.grade)}</td>
+          <td>${esc(w.price)}</td>
+          <td>${esc(w.commission)}</td>
+          <td>
+            <select data-id="${esc(w.id)}">
+              ${["متاح", "محجوز", "مباع"].map(s => `<option ${w.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </td>
+          <td><button class="btn btn-sm btn-danger" data-del="${esc(w.id)}">حذف</button></td>
+        `;
+        tr.querySelector("select").addEventListener("change", async (ev) => {
+          await postGold({ action: "updateStatus", id: w.id, status: ev.target.value });
+          loadAll();
+        });
+        tr.querySelector("[data-del]").addEventListener("click", async () => {
+          if (!confirm("حذف هذا البئر؟")) return;
+          await postGold({ action: "deleteWell", id: w.id });
+          loadAll();
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderInquiriesTable(list) {
+      const tbody = document.getElementById("inquiriesBody");
+      tbody.innerHTML = "";
+      list.forEach((q) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${esc(q.date)}</td>
+          <td>${esc(q.wellCode || q.wellId)}</td>
+          <td>${esc(q.buyerName)}</td>
+          <td>${esc(q.buyerPhone)}</td>
+          <td>${esc(q.offerNote)}</td>
+          <td>${esc(q.status)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function esc(v) {
+      return String(v || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    document.getElementById("reloadBtn").addEventListener("click", loadAll);
+    loadAll();
+  </script>
+</body>
+</html>
